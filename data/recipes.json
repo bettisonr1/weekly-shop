@@ -1,0 +1,12 @@
+[
+  { "id": "spag-bol", "name": "Spaghetti bolognese", "serves": 4, "ingredients": [
+    { "name": "Beef mince", "quantity": 500, "unit": "g", "area": "fridge" },
+    { "name": "Onions", "quantity": 2, "unit": "each", "area": "cupboard" },
+    { "name": "Chopped tomatoes (tin)", "quantity": 2, "unit": "each", "area": "cupboard" },
+    { "name": "Spaghetti", "quantity": 400, "unit": "g", "area": "cupboard" } ] },
+  { "id": "fish-pie", "name": "Fish pie", "serves": 4, "ingredients": [
+    { "name": "Fish pie mix", "quantity": 600, "unit": "g", "area": "freezer" },
+    { "name": "Potatoes", "quantity": 1000, "unit": "g", "area": "cupboard" },
+    { "name": "Onions", "quantity": 1, "unit": "each", "area": "cupboard" },
+    { "name": "Milk", "quantity": 400, "unit": "ml", "area": "fridge" } ] }
+]

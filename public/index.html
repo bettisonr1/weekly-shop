@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weekly shop</title>
+<style>
+body{font:20px/1.5 system-ui;max-width:32rem;margin:auto;padding:1rem;color:#1b1b1b;background:#fff}
+button,input{font:inherit;padding:.6rem;min-height:3rem}
+button{width:100%;margin:1rem 0;background:#1f5f3a;color:#fff;border:0;border-radius:.5rem}
+label,li{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.5rem 0}
+input{width:6rem}ul{padding:0}a{color:#1f5f3a;padding:.6rem 0}
+</style>
+<h1>Weekly shop</h1><main id="app" aria-live="polite"></main>
+<script type="module">
+const app = document.getElementById("app");
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const api = async (path, body) => {
+  const r = await fetch(path, body && { method: "POST", body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+};
+const amount = (i) => `${Math.ceil(i.quantity)}${i.unit === "each" ? "" : i.unit}`;
+const number = () => el("input", { type: "number", min: 0, value: 0, inputMode: "numeric" });
+const go = (text, fn) => el("button", { textContent: text, onclick: () => fn().catch((e) => alert(e.message)) });
+
+async function meals() {
+  const rows = (await api("/api/recipes")).map((r) => ({ r, input: number() }));
+  app.replaceChildren(el("h2", {}, "1. Which meals, for how many?"),
+    ...rows.map(({ r, input }) => el("label", {}, r.name, input)),
+    go("Next", async () => {
+      const picked = rows.filter((x) => +x.input.value > 0).map((x) => ({ recipeId: x.r.id, servings: +x.input.value }));
+      if (!picked.length) throw new Error("Pick at least one meal");
+      await kitchen(picked);
+    }));
+}
+async function kitchen(picked) {
+  const rows = (await api("/api/ingredients", { meals: picked })).map((i) => ({ i, input: number() }));
+  const areas = ["fridge", "freezer", "cupboard"].filter((a) => rows.some((x) => x.i.area === a));
+  app.replaceChildren(el("h2", {}, "2. What have you got?"),
+    ...areas.flatMap((a) => [el("h3", {}, a[0].toUpperCase() + a.slice(1)),
+      ...rows.filter((x) => x.i.area === a).map(({ i, input }) => el("label", {}, `${i.name} (need ${amount(i)})`, input))]),
+    go("Make my list", () => shop(picked, rows.map(({ i, input }) => ({ name: i.name, unit: i.unit, quantity: +input.value })))));
+}
+async function shop(picked, stock) {
+  const lines = await api("/api/shop", { meals: picked, stock });
+  app.replaceChildren(el("h2", {}, "3. To buy"),
+    lines.length ? el("ul", {}, ...lines.map(({ item, url }) => el("li", {}, `${item.name}, ${amount(item)}`,
+      el("a", { href: url, target: "_blank", rel: "noopener" }, "Find at ASDA")))) : el("p", {}, "You have everything."),
+    go("Start again", meals));
+}
+meals();
+</script>
+</html>
